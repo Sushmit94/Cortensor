@@ -1,0 +1,31 @@
+agents:
+  latency_analyzer:
+    weight: 0.3
+  failure_predictor:
+    weight: 0.5
+  llm_reasoner:
+    weight: 0.2
+
+arbitration:
+  outlier_stddev_threshold: 1.0
+  high_confidence_spread: 0.1
+  medium_confidence_spread: 0.25
+
+simulation:
+  miner_ids:
+    - miner-1
+    - miner-2
+    - miner-3
+    - miner-4
+    - miner-5
+  base_latencies_ms:
+    miner-1: 80
+    miner-2: 90
+    miner-3: 100
+    miner-4: 110
+    miner-5: 120
+  steps: 120
+  step_interval_seconds: 1
+  miner_3_latency_multiplier_after_step: 30
+  miner_3_multiplier: 3.5
+

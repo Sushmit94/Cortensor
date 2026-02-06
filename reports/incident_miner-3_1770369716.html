@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Predictive Router Incident - miner-3</title>
+    <style>
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; background: #050816; color: #e5e7eb; }
+      h1 { color: #38bdf8; }
+      code { background: #020617; padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+      .card { background: #020617; padding: 1.5rem; border-radius: 0.75rem; box-shadow: 0 10px 40px rgba(15,23,42,0.8); max-width: 720px; }
+      .chips span { display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.8rem; }
+      .chip-risk { background: rgba(248,113,113,0.2); color: #fecaca; }
+      .chip-conf { background: rgba(56,189,248,0.2); color: #bae6fd; }
+      .chip-action { background: rgba(74,222,128,0.2); color: #bbf7d0; }
+      pre { background: #020617; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; }
+      a { color: #38bdf8; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Predictive Router Incident</h1>
+      <p>
+        <strong>Miner:</strong> <code>miner-3</code><br />
+        <strong>Timestamp:</strong> 1770369716
+      </p>
+
+      <div class="chips">
+        <span class="chip-risk">Failure Prob: 71%</span>
+        <span class="chip-conf">Confidence: HIGH</span>
+        <span class="chip-action">Action: REROUTE</span>
+      </div>
+
+      <h2>Agent Predictions</h2>
+      <ul>
+        
+        <li>
+          <strong>failure_predictor</strong> — 74%
+          <br />
+          <small>Failure predictor: lat_ratio=1.84, err_ratio=0.30, miss_ratio=0.00</small>
+        </li>
+        
+        <li>
+          <strong>llm_reasoner</strong> — 65%
+          <br />
+          <small>LLM-style reasoning: latency=276.1ms, error_rate=0.02, missed_heartbeat_ratio=0.00; qualitative verdict=medium, cause=degradation in one or more signals; miner is unstable and may fail without mitigation</small>
+        </li>
+        
+      </ul>
+
+      <h2>Raw Payload</h2>
+      <pre>{
+  "agent_predictions": {
+    "failure_predictor": {
+      "failure_probability": 0.7383494180008234,
+      "rationale": "Failure predictor: lat_ratio=1.84, err_ratio=0.30, miss_ratio=0.00"
+    },
+    "llm_reasoner": {
+      "failure_probability": 0.65,
+      "rationale": "LLM-style reasoning: latency=276.1ms, error_rate=0.02, missed_heartbeat_ratio=0.00; qualitative verdict=medium, cause=degradation in one or more signals; miner is unstable and may fail without mitigation"
+    }
+  },
+  "confidence": "high",
+  "failure_probability": 0.7131067271434454,
+  "miner_id": "miner-3",
+  "recommended_action": "reroute",
+  "timestamp": 1770369716.6035316
+}</pre>
+    </div>
+  </body>
+  </html>

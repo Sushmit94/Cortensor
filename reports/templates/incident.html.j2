@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Predictive Router Incident - {{ incident.miner_id }}</title>
+    <style>
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; background: #050816; color: #e5e7eb; }
+      h1 { color: #38bdf8; }
+      code { background: #020617; padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+      .card { background: #020617; padding: 1.5rem; border-radius: 0.75rem; box-shadow: 0 10px 40px rgba(15,23,42,0.8); max-width: 720px; }
+      .chips span { display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.8rem; }
+      .chip-risk { background: rgba(248,113,113,0.2); color: #fecaca; }
+      .chip-conf { background: rgba(56,189,248,0.2); color: #bae6fd; }
+      .chip-action { background: rgba(74,222,128,0.2); color: #bbf7d0; }
+      pre { background: #020617; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; }
+      a { color: #38bdf8; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Predictive Router Incident</h1>
+      <p>
+        <strong>Miner:</strong> <code>{{ incident.miner_id }}</code><br />
+        <strong>Timestamp:</strong> {{ incident.timestamp | int }}
+      </p>
+
+      <div class="chips">
+        <span class="chip-risk">Failure Prob: {{ "%.0f" | format(incident.failure_probability * 100) }}%</span>
+        <span class="chip-conf">Confidence: {{ incident.confidence | upper }}</span>
+        <span class="chip-action">Action: {{ incident.recommended_action | upper }}</span>
+      </div>
+
+      <h2>Agent Predictions</h2>
+      <ul>
+        {% for name, p in incident.agent_predictions.items() %}
+        <li>
+          <strong>{{ name }}</strong> — {{ "%.0f" | format(p.failure_probability * 100) }}%
+          <br />
+          <small>{{ p.rationale }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <h2>Raw Payload</h2>
+      <pre>{{ incident | tojson(indent=2) }}</pre>
+    </div>
+  </body>
+  </html>
+

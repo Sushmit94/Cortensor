@@ -1,0 +1,23 @@
+latency_ms:
+  healthy: 150
+  warning: 250
+  critical: 400
+
+error_rate:
+  warning: 0.05
+  critical: 0.15
+
+missed_heartbeats:
+  warning_ratio: 0.05
+  critical_ratio: 0.2
+
+failure_probability:
+  watch: 0.4
+  reroute: 0.7
+
+routing:
+  min_weight: 0.01
+  max_weight: 0.7
+  decay_factor: 0.5
+  recovery_factor: 1.2
+

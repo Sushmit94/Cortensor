@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Predictive Router Oracle Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #020617; color: #e5e7eb; }
+      header { padding: 1rem 1.5rem; background: #020617; border-bottom: 1px solid #1e293b; display:flex; justify-content:space-between; align-items:center;}
+      h1 { font-size: 1.25rem; color: #38bdf8; margin:0;}
+      main { padding: 1.5rem; display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+      .card { background: #020617; border-radius: 0.75rem; padding: 1rem 1.25rem; box-shadow: 0 12px 45px rgba(15,23,42,0.9); border: 1px solid #0f172a;}
+      table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+      th, td { padding: 0.35rem 0.4rem; text-align: left; }
+      th { color: #9ca3af; font-weight: 500; border-bottom: 1px solid #1f2937; }
+      tr:nth-child(even) { background: rgba(15,23,42,0.75); }
+      .pill { border-radius: 9999px; padding: 0.15rem 0.6rem; font-size: 0.75rem; display:inline-block;}
+      .pill-high { background: rgba(248,113,113,0.12); color:#fecaca;}
+      .pill-medium { background: rgba(234,179,8,0.12); color:#fef08a;}
+      .pill-low { background: rgba(45,212,191,0.12); color:#a5f3fc;}
+      .pill-reroute { background: rgba(248,113,113,0.18); color:#fecaca;}
+      .pill-watch { background: rgba(234,179,8,0.18); color:#fef08a;}
+      .pill-none { background: rgba(34,197,94,0.18); color:#bbf7d0;}
+      small { color:#6b7280;}
+      pre { font-size: 0.75rem; max-height: 260px; overflow-y: auto; background:#020617; padding:0.5rem 0.75rem; border-radius:0.5rem; border: 1px solid #0f172a;}
+      .status-dot { width: 8px; height: 8px; border-radius:999px; display:inline-block; margin-right:0.25rem;}
+      .status-healthy { background:#22c55e;}
+      .status-risky { background:#facc15;}
+      .status-critical { background:#ef4444;}
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Predictive Router Oracle</h1>
+      <small>Live miner health, failure predictions & routing weights</small>
+    </header>
+    <main>
+      <section class="card">
+        <h2>Miner Health & Routing</h2>
+        <table id="miners-table">
+          <thead>
+            <tr>
+              <th>Miner</th>
+              <th>Latency (ms)</th>
+              <th>Error %</th>
+              <th>Missed HB</th>
+              <th>Failure Prob</th>
+              <th>Confidence</th>
+              <th>Action</th>
+              <th>Weight</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section class="card">
+        <h2>Recent Incidents</h2>
+        <pre id="incidents-log">Waiting for incidents…</pre>
+      </section>
+    </main>
+    <script>
+      async function fetchJSON(path) {
+        const res = await fetch(path);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }
+
+      function pill(text, cls) {
+        return `<span class="pill ${cls}">${text}</span>`;
+      }
+
+      function confPill(conf) {
+        const c = (conf || '').toLowerCase();
+        if (c === 'high') return pill('high', 'pill-high');
+        if (c === 'medium') return pill('medium', 'pill-medium');
+        return pill('low', 'pill-low');
+      }
+
+      function actionPill(a) {
+        const v = (a || '').toLowerCase();
+        if (v === 'reroute') return pill('reroute', 'pill-reroute');
+        if (v === 'watch') return pill('watch', 'pill-watch');
+        return pill('none', 'pill-none');
+      }
+
+      function statusDot(prob) {
+        if (prob >= 0.7) return '<span class="status-dot status-critical"></span>';
+        if (prob >= 0.4) return '<span class="status-dot status-risky"></span>';
+        return '<span class="status-dot status-healthy"></span>';
+      }
+
+      async function refresh() {
+        try {
+          const summary = await fetchJSON('/dashboard/summary');
+          const tbody = document.querySelector('#miners-table tbody');
+          tbody.innerHTML = '';
+          summary.miners.forEach(m => {
+            const tr = document.createElement('tr');
+            const probPct = (m.failure_probability * 100).toFixed(0) + '%';
+            tr.innerHTML = `
+              <td>${statusDot(m.failure_probability)}${m.miner_id}</td>
+              <td>${m.latency_ms?.toFixed(1) ?? '—'}</td>
+              <td>${(m.error_rate * 100).toFixed(1)}%</td>
+              <td>${(m.missed_heartbeat_ratio * 100).toFixed(1)}%</td>
+              <td>${probPct}</td>
+              <td>${confPill(m.confidence || 'low')}</td>
+              <td>${actionPill(m.recommended_action || 'none')}</td>
+              <td>${m.weight.toFixed(3)}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          const incidents = await fetchJSON('/dashboard/incidents');
+          const log = incidents.map(i => {
+            return `[${new Date(i.timestamp * 1000).toISOString()}] `
+              + `${i.miner_id} -> failure_prob=${(i.failure_probability*100).toFixed(0)}% `
+              + `action=${i.recommended_action} confidence=${i.confidence}`;
+          }).join('\n');
+          document.getElementById('incidents-log').textContent =
+            log || 'No incidents yet.';
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      setInterval(refresh, 1500);
+      refresh();
+    </script>
+  </body>
+  </html>
+

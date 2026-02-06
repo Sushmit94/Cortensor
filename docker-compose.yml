@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  predictive-router-oracle:
+    image: predictive-router-oracle:latest
+    build:
+      context: .
+    working_dir: /app
+    command: ["python", "scripts/demo_runner.py"]
+    ports:
+      - "8000:8000"
+    environment:
+      - PREDICTIVE_ROUTER_API_KEY=demo-key
+    volumes:
+      - ./:/app
+
